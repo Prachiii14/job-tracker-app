@@ -1,0 +1,44 @@
+# Render Blueprint: backend (FastAPI) + frontend (static site) + free Postgres.
+# Put this file in the ROOT of the repo (next to the backend and frontend folders).
+databases:
+  - name: jobtracker-db
+    plan: free
+
+services:
+  - type: web
+    name: jobtracker-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt -r requirements-postgres.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /docs
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: jobtracker-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_EMAILS
+        sync: false # your email, set in the dashboard
+      - key: GEMINI_API_KEY
+        sync: false # set in the dashboard, never commit it
+      - key: CORS_ORIGINS
+        sync: false # the frontend URL, e.g. https://jobtracker-web.onrender.com
+      - key: FRONTEND_URL
+        sync: false # same frontend URL
+
+  - type: web
+    name: jobtracker-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: VITE_API_URL
+        sync: false # the backend URL, e.g. https://jobtracker-api.onrender.com

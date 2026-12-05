@@ -1,0 +1,2 @@
+# Only if you use PostgreSQL (set DATABASE_URL=postgresql+psycopg://user:pass@host:5432/dbname)
+psycopg[binary]>=3.1
